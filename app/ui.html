@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Visual Persona</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="title-bar">
+        <div class="title-bar-drag pywebview-drag-region">
+            <div class="title-bar-title">Visual Persona</div>
+        </div>
+        <div class="title-bar-controls">
+            <button class="title-bar-btn minimize-btn" id="minimizeBtn" title="Minimize">
+                <svg width="12" height="12" viewBox="0 0 12 12">
+                    <rect x="0" y="5" width="12" height="2" fill="currentColor"/>
+                </svg>
+            </button>
+            <button class="title-bar-btn maximize-btn" id="maximizeBtn" title="Maximize">
+                <svg width="12" height="12" viewBox="0 0 12 12">
+                    <rect x="1" y="1" width="10" height="10" fill="none" stroke="currentColor" stroke-width="1.5"/>
+                </svg>
+            </button>
+            <button class="title-bar-btn close-btn" id="closeBtn" title="Close">
+                <svg width="12" height="12" viewBox="0 0 12 12">
+                    <path d="M1 1 L11 11 M11 1 L1 11" stroke="currentColor" stroke-width="1.5"/>
+                </svg>
+            </button>
+        </div>
+    </div>
+
+    <div class="app-container" id="appContainer">
+        <aside class="app-sidebar">
+            <div class="brand-row">
+                <img class="brand-mark" src="icon.png" alt="Visual Persona Logo">
+                <div>
+                    <div class="brand-name">Visual Persona</div>
+                </div>
+            </div>
+
+            <nav class="app-nav">
+                <button class="app-nav-item active" id="mainPeopleBtn" type="button"><span></span>People</button>
+                <button class="app-nav-item" id="mainFoldersBtn" type="button"><span></span>Folders to Scan</button>
+                <button class="app-nav-item" id="mainLogBtn" type="button"><span></span>View Log</button>
+                <button class="app-nav-item" id="mainSettingsBtn" type="button"><span></span>Settings</button>
+            </nav>
+
+            <div class="sidebar-footer">
+                <button class="primary-btn full" id="openSettingsBtn" type="button">Scan Folder</button>
+                <div class="side-stat" id="faceCount">Found: 0 faces</div>
+                <div class="side-stat" id="gpuStatus">Checking...</div>
+            </div>
+        </aside>
+
+        <main class="workspace">
+            <header class="workspace-header">
+                <div>
+                    <div class="eyebrow"></div>
+                    <h1 id="contentTitle">People</h1>
+                </div>
+                <div class="header-tools">
+                    <div class="search-box">
+                        <input id="peopleSearchInput" type="search" placeholder="Search People..." autocomplete="off">
+                    </div>
+                    <button class="icon-btn toolbar-icon-btn" id="filterBtn" title="Sort people" aria-label="Sort people" type="button">
+                        <svg class="toolbar-icon" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M4 7h10"></path>
+                            <path d="M4 12h7"></path>
+                            <path d="M4 17h4"></path>
+                            <path d="M17 6v12"></path>
+                            <path d="m14 15 3 3 3-3"></path>
+                        </svg>
+                    </button>
+                    <button class="icon-btn toolbar-icon-btn" id="jumpToBtn" title="Jump to alphabet" aria-label="Jump to alphabet" type="button">
+                        <svg class="toolbar-icon" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M5 18 9 6l4 12"></path>
+                            <path d="M6.2 14h5.6"></path>
+                            <path d="M16 10h4l-4 7h4"></path>
+                        </svg>
+                    </button>
+                </div>
+            </header>
+
+            <section class="main-content">
+                <aside class="people-card">
+                    <div class="section-title">People</div>
+                    <div class="people-list" id="peopleList"></div>
+                </aside>
+
+                <section class="photo-panel">
+                    <div class="photo-toolbar">
+                        <div class="status-pills">
+                            <span class="pill" id="pytorchVersion">PyTorch</span>
+                            <span class="pill" id="cudaVersion">CUDA: N/A</span>
+                        </div>
+                        <div class="photo-tools">
+                            <label class="size-control">
+                                <span>Size</span>
+                                <input type="range" class="size-slider" id="sizeSlider" min="100" max="300" value="180">
+                            </label>
+                            <select class="view-dropdown" id="viewModeDropdown">
+                                <option value="entire_photo">Show entire photo</option>
+                                <option value="zoom_to_faces">Zoom to tagged faces</option>
+                            </select>
+                            <button class="primary-btn" id="exportAllBtn" style="display: none;" onclick="exportAllPhotosOfCurrentPerson()" type="button">Export</button>
+                        </div>
+                    </div>
+                    <div class="photo-grid-container">
+                        <div class="photo-grid" id="photoGrid"></div>
+                    </div>
+                </section>
+            </section>
+
+            <footer class="bottom-bar">
+                <div class="progress-section" id="progressSection">
+                    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+                    <div class="progress-text" id="progressText">Initializing...</div>
+                </div>
+                <div class="status-bar">
+                    <div class="status-info" id="statusInfo">
+                        <span class="status-badge"><span class="status-indicator"></span>Ready</span>
+                    </div>
+                    <button class="help-btn" id="openHelpBtn" title="Quick Help" type="button">?</button>
+                </div>
+            </footer>
+        </main>
+    </div>
+
+    <div class="settings-overlay" id="noFoldersOverlay">
+        <div class="no-folders-container" id="noFoldersContainer">
+            <div class="empty-state">
+                <div class="empty-icon">+</div>
+                <h2>No Folders to Scan</h2>
+                <p>Please add folders that contain photos before scanning.</p>
+                <button class="primary-btn full" id="goToFoldersBtn" type="button">Take me to settings</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="settings-overlay" id="settingsOverlay">
+        <div class="settings-container" id="settingsContainer">
+            <aside class="settings-sidebar">
+                <div class="brand-row compact">
+                    <img class="brand-mark" src="icon.png" alt="Visual Persona Logo">
+                    <div>
+                        <div class="brand-name">Visual Persona</div>
+                        <div class="brand-subtitle" id="settingsEntityTitle">Settings</div>
+                    </div>
+                </div>
+                <div class="settings-nav">
+                    <button class="nav-item active" data-panel="general" type="button">General Settings</button>
+                    <button class="nav-item" data-panel="folders" type="button">Folders to Scan</button>
+                    <button class="nav-item" data-panel="log" type="button">View Log</button>
+                </div>
+                <div class="settings-footer">
+                    <button class="secondary-btn full" id="closeSettingsBtn" type="button">Close</button>
+                </div>
+            </aside>
+
+            <section class="settings-content">
+                <div class="content-panel active" id="general-panel">
+                    <div class="panel-title">Settings</div>
+                    <div class="settings-list">
+                        <div class="setting-row">
+                            <div class="setting-label">Face Match Accuracy <span class="info-icon">i<span class="tooltip">Higher values are stricter. Default 50%.</span></span></div>
+                            <div class="threshold-control">
+                                <input type="range" class="threshold-slider" id="thresholdSlider" min="10" max="90" value="50">
+                                <span class="threshold-value" id="thresholdValue">50%</span>
+                                <button class="primary-btn" id="recalibrateBtn" type="button">Recalibrate</button>
+                            </div>
+                        </div>
+                        <div class="setting-row"><div class="setting-label">Use system resources dynamically <span class="info-icon">i<span class="tooltip">Limits CPU usage while minimized.</span></span></div><label class="toggle-switch"><input type="checkbox" id="dynamicResourcesToggle"><span class="toggle-slider"></span></label></div>
+                        <div class="setting-row"><div class="setting-label">Show single unmatched images <span class="info-icon">i<span class="tooltip">Shows unmatched faces.</span></span></div><label class="toggle-switch"><input type="checkbox" id="showUnmatchedToggle"><span class="toggle-slider"></span></label></div>
+                        <div class="setting-row">
+                            <div class="setting-label">Hide persons with less than <span class="info-icon">i<span class="tooltip">Hide people below the chosen photo count.</span></span></div>
+                            <div class="min-photos-control">
+                                <label class="toggle-switch"><input type="checkbox" id="minPhotosToggle"><span class="toggle-slider"></span></label>
+                                <input type="number" class="min-photos-input" id="minPhotosInput" min="0" max="999" value="2" disabled>
+                                <span class="muted">photos</span>
+                            </div>
+                        </div>
+                        <div class="setting-row"><div class="setting-label">Show face tags in full screen image previews <span class="info-icon">i<span class="tooltip">Shows names over tagged faces.</span></span></div><label class="toggle-switch"><input type="checkbox" id="showFaceTagsPreviewToggle"><span class="toggle-slider"></span></label></div>
+                        <div class="setting-row"><div class="setting-label">Close to tray <span class="info-icon">i<span class="tooltip">Keeps the app running in the system tray.</span></span></div><label class="toggle-switch"><input type="checkbox" id="closeToTrayToggle"><span class="toggle-slider"></span></label></div>
+                        <div class="setting-row"><div class="setting-label">Show hidden person <span class="info-icon">i<span class="tooltip">Shows hidden people again.</span></span></div><label class="toggle-switch"><input type="checkbox" id="showHiddenToggle"><span class="toggle-slider"></span></label></div>
+                        <div class="setting-row"><div class="setting-label">Show hidden photos <span class="info-icon">i<span class="tooltip">Shows hidden photos with an overlay.</span></span></div><label class="toggle-switch"><input type="checkbox" id="showHiddenPhotosToggle"><span class="toggle-slider"></span></label></div>
+                        <div class="setting-row"><div class="setting-label">Hide unnamed persons <span class="info-icon">i<span class="tooltip">Hides generated unnamed people.</span></span></div><label class="toggle-switch"><input type="checkbox" id="hideUnnamedToggle"><span class="toggle-slider"></span></label></div>
+                        <div class="setting-row">
+                            <div class="setting-label">Find changes in photos in the drive <span class="info-icon">i<span class="tooltip">Controls how often folders are checked.</span></span></div>
+                            <select class="view-dropdown" id="scanFrequencyDropdown">
+                                <option value="every_restart">After Every restart</option>
+                                <option value="restart_1_day" selected>On Every Restart after 1 day</option>
+                                <option value="restart_1_week">On Every Restart after 1 week</option>
+                                <option value="manual">Manually (Not Recommended)</option>
+                            </select>
+                        </div>
+                        <div class="setting-row"><div class="setting-label">Show development options <span class="info-icon">i<span class="tooltip">Shows advanced debug options.</span></span></div><label class="toggle-switch"><input type="checkbox" id="showDevOptionsToggle"><span class="toggle-slider"></span></label></div>
+                        <div class="setting-row">
+                            <div class="setting-label">Thumbnail Cache <span class="info-icon">i<span class="tooltip">Cached thumbnails speed up photo loading.</span></span></div>
+                            <div class="cache-actions"><span class="muted" id="cacheSize">Calculating...</span><button class="primary-btn" id="clearCacheBtn" onclick="clearThumbnailCache()" type="button">Clear Cache</button></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="content-panel" id="folders-panel">
+                    <div class="panel-title">Folders to Scan</div>
+                    <div class="folders-layout">
+                        <section class="folder-section">
+                            <div class="folder-section-title">Include Folders for Scanning</div>
+                            <div class="folder-list-container" id="includeFolders"><div class="empty-list">No folder added yet</div></div>
+                            <div class="folder-controls"><button class="secondary-btn" id="addIncludeBtn" type="button">Add</button><button class="secondary-btn danger" id="removeIncludeBtn" type="button">Remove</button></div>
+                        </section>
+                        <section class="folder-section">
+                            <div class="folder-section-title">Excluding Folders for Scanning</div>
+                            <div class="folder-list-container" id="excludeFolders"><div class="empty-list">No folder added yet</div></div>
+                            <div class="folder-controls"><button class="secondary-btn" id="addExcludeBtn" type="button">Add</button><button class="secondary-btn danger" id="removeExcludeBtn" type="button">Remove</button></div>
+                        </section>
+                    </div>
+                    <section class="folder-section full-section">
+                        <div class="folder-section-title">Wildcard Exclusion</div>
+                        <input class="wildcard-input" id="wildcardInput" type="text" placeholder="e.g., *.gif, *.thumbnail, C:/Photos/Private Photos">
+                    </section>
+                    <button class="primary-btn rescan-btn" id="rescanBtn" type="button">Rescan</button>
+                </div>
+
+                <div class="content-panel" id="log-panel">
+                    <div class="log-header">
+                        <div class="panel-title">View Log</div>
+                        <button class="primary-btn" id="saveLogBtn" type="button">Save Log</button>
+                    </div>
+                    <div class="log-viewer" id="logViewer"><div class="log-entry">Application started</div></div>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <div class="settings-overlay" id="helpOverlay">
+        <div class="help-container" id="helpContainer">
+            <div class="help-content">
+                <h2>Quick Help</h2>
+                <div class="help-list">
+                    <div class="help-item">Single click an image to preview it inside the app.</div>
+                    <div class="help-item">Double click an image to open it in your default image viewer.</div>
+                    <div class="help-item">Rename generated people from each person's menu.</div>
+                    <div class="help-item">Use CTRL or SHIFT to select multiple photos.</div>
+                    <div class="help-item">Use Remove/Transfer Tag from the photo menu to move a face to another named person.</div>
+                </div>
+                <button class="secondary-btn full" id="closeHelpBtn" type="button">Close Quick Help</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="lightbox-overlay" id="lightboxOverlay">
+        <button class="lightbox-close" id="lightboxClose" type="button">x</button>
+        <button class="lightbox-nav lightbox-prev" id="lightboxPrev" type="button" aria-label="Previous image">
+            <svg class="lightbox-nav-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m15 6-6 6 6 6"></path>
+            </svg>
+        </button>
+        <div class="lightbox-content" id="lightboxContent">
+            <img src="" alt="Preview" id="lightboxImage">
+            <div class="face-tags-overlay" id="faceTagsOverlay"></div>
+        </div>
+        <button class="lightbox-nav lightbox-next" id="lightboxNext" type="button" aria-label="Next image">
+            <svg class="lightbox-nav-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m9 6 6 6-6 6"></path>
+            </svg>
+        </button>
+        <div class="lightbox-counter" id="lightboxCounter">1 of 1</div>
+        <div class="lightbox-actions"><button class="lightbox-action-btn" id="lightboxOpenExternal" type="button">Open</button></div>
+    </div>
+
+    <div class="cleanup-overlay" id="cleanupOverlay"><div class="cleanup-message"><div class="cleanup-title">Cleaning up and quitting</div></div></div>
+
+    <div class="cleanup-overlay" id="renameOverlay">
+        <div class="cleanup-message dialog-card" id="renameDialog">
+            <div class="cleanup-title" id="renameTitle">Rename Person</div>
+            <input type="text" class="wildcard-input" id="renameInput" placeholder="Enter new name">
+            <div class="dialog-actions"><button class="primary-btn" id="renameConfirmBtn" type="button">Confirm</button><button class="secondary-btn danger" id="renameCancelBtn" type="button">Cancel</button></div>
+        </div>
+    </div>
+
+    <div class="cleanup-overlay" id="nameConflictOverlay">
+        <div class="name-conflict-message" id="nameConflictDialog">
+            <div class="cleanup-title">Name Already Exists</div>
+            <div class="conflict-warning">Warning: A person with the same name exists. If you keep the same name, these persons will merge in the next calibration.</div>
+            <div class="conflict-question">Do you want to proceed?</div>
+            <div class="conflict-buttons">
+                <button class="conflict-btn proceed" id="conflictProceedBtn" type="button">Yes, merge them</button>
+                <button class="conflict-btn auto-rename" id="conflictAutoRenameBtn" type="button"><span id="autoRenameText">Name them differently</span></button>
+                <button class="conflict-btn go-back" id="conflictGoBackBtn" type="button">Go back to rename</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="transfer-overlay" id="transferOverlay">
+        <div class="transfer-dialog">
+            <div class="transfer-title">Transfer Face To...</div>
+            <div class="transfer-list" id="transferList"></div>
+            <button class="transfer-cancel" id="transferCancelBtn" type="button">Cancel</button>
+        </div>
+    </div>
+
+    <script src="ui_js_script.js"></script>
+</body>
+</html>

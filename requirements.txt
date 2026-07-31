@@ -1,0 +1,10 @@
+insightface==1.0.1
+lmdb==2.3.0
+networkx==3.6.1
+numpy==2.5.1
+Pillow==12.3.0
+pillow_heif==1.5.0
+PyQt6==6.11.0
+pystray==0.19.5
+torch==2.13.0
+webview==0.1.5
